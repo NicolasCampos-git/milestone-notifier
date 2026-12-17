@@ -1,6 +1,8 @@
 require "foobara/discord_api"
 require "foobara/ruby_gems_api"
 
+require_relative "record_failed_check"
+
 module MilestoneNotifier
   class CheckGemForNewlyMetMilestones < Foobara::Command
     inputs do
@@ -10,16 +12,7 @@ module MilestoneNotifier
     depends_on Foobara::DiscordApi::CreateMessage,
                Foobara::RubyGemsApi::GetGem
 
-    # TODO: add after_fail_or_error and also allow accepting a command class
-    # which will just pass the command inputs through to it
-    # So: after_fail_or_error RecordFailedCheck
-    after_fail do |command:, **|
-      RecordFailedCheck.run!(tracked_gem: command.tracked_gem)
-    end
-
-    after_error do |command:, **|
-      RecordFailedCheck.run!(tracked_gem: command.tracked_gem)
-    end
+    on_fail_or_error RecordFailedCheck
 
     def execute
       update_last_checked_at
